@@ -58,7 +58,7 @@
         <!-- Chat Form -->
         <div class="card shadow-sm mb-4">
           <div class="card-body">
-            <form action="/" method="post">
+            <form id="prompt-form" action="/" method="post">
               <div class="mb-3">
                 <label for="prompt" class="form-label fw-bold">
                   <i class="bi bi-chat-dots"></i> Enter your prompt:
@@ -72,7 +72,7 @@
                     placeholder="Ask me anything..."
                     required
                   />
-                  <button class="btn btn-primary btn-lg" type="submit">
+                  <button id="send-button" class="btn btn-primary btn-lg" type="submit">
                     <i class="bi bi-send"></i> Send
                   </button>
                 </div>
@@ -113,5 +113,31 @@
       }
     </script>
     {% endif %}
+    <script>
+      const promptForm = document.getElementById("prompt-form");
+      const sendButton = document.getElementById("send-button");
+      const sendButtonLabel = sendButton.innerHTML;
+      let submitting = false;
+
+      promptForm.addEventListener("submit", (event) => {
+        if (submitting) {
+          event.preventDefault();
+          return;
+        }
+        submitting = true;
+        document.getElementById("prompt").readOnly = true;
+        sendButton.disabled = true;
+        sendButton.innerHTML =
+          '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Sending...';
+      });
+
+      // Restores the form when the page comes back from the back/forward cache.
+      window.addEventListener("pageshow", () => {
+        submitting = false;
+        document.getElementById("prompt").readOnly = false;
+        sendButton.disabled = false;
+        sendButton.innerHTML = sendButtonLabel;
+      });
+    </script>
   </body>
 </html>
